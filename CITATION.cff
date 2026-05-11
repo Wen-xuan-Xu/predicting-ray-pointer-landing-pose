@@ -1,0 +1,20 @@
+cff-version: 1.2.0
+message: "If you use this code or dataset, please cite the associated paper."
+title: "Predicting Ray Pointer Landing Poses in VR Using Multimodal LSTM-Based Neural Networks"
+authors:
+  - family-names: Xu
+    given-names: Wenxuan
+  - family-names: Wei
+    given-names: Yushi
+  - family-names: Hu
+    given-names: Xuning
+  - family-names: Stuerzlinger
+    given-names: Wolfgang
+  - family-names: Wang
+    given-names: Yuntao
+  - family-names: Liang
+    given-names: Hai-Ning
+type: software
+repository-code: "https://github.com/<user>/<repo>"
+abstract: "Research code for LSTM-based multimodal prediction of VR ray pointer landing poses from hand, HMD, and gaze trajectories."
+

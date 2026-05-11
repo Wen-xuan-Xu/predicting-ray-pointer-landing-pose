@@ -1,0 +1,55 @@
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Virtual environments
+.venv/
+venv/
+env/
+
+# Local data and generated artifacts
+data/**
+!data/.gitkeep
+outputs/**
+!outputs/.gitkeep
+checkpoints/**
+!checkpoints/.gitkeep
+logs/
+model/
+Result/
+Study2Results/
+
+# Model/checkpoint files
+*.h5
+*.keras
+*.ckpt
+*.pb
+
+# Raw and intermediate datasets
+*.csv
+*.xlsx
+*.parquet
+*.pkl
+*.zip
+!archives/*.zip
+
+# OS/editor
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+
+# Unity projects, if copied locally
+Library/
+Temp/
+Obj/
+Build/
+Builds/
+Logs/
+UserSettings/
+MemoryCaptures/
+

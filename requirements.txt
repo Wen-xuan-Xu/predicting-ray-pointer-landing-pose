@@ -1,0 +1,11 @@
+numpy
+pandas
+scipy
+scikit-learn
+matplotlib
+tensorflow
+keras
+h5py
+statsmodels
+huggingface_hub
+
