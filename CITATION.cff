@@ -15,6 +15,5 @@ authors:
   - family-names: Liang
     given-names: Hai-Ning
 type: software
-repository-code: "https://github.com/<user>/<repo>"
+repository-code: "https://github.com/Wen-xuan-Xu/predicting-ray-pointer-landing-pose"
 abstract: "Research code for LSTM-based multimodal prediction of VR ray pointer landing poses from hand, HMD, and gaze trajectories."
-
