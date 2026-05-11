@@ -1,21 +1,55 @@
-# Predicting Ray Pointer Landing Poses in VR
+<h1 align="center">Predicting Ray Pointer Landing Poses in VR</h1>
 
-Code release for **Predicting Ray Pointer Landing Poses in VR Using Multimodal LSTM-Based Neural Networks**.
+<p align="center">
+  <strong>Codebase for the IEEE VR 2025 paper</strong><br>
+  <em>Predicting Ray Pointer Landing Poses in VR Using Multimodal LSTM-Based Neural Networks</em>
+</p>
 
-This repository contains the data-processing, training, validation, and analysis scripts for predicting the final landing pose of a VR ray pointer from partial hand, HMD, and gaze trajectories. The model treats the task as time-series regression: partial motion sequences are padded, masked, and passed through a stacked LSTM to predict final linear and angular movement amplitudes.
+<p align="center">
+  <a href="https://vvise.iat.sfu.ca/user/data/papers/predictingray.pdf">Paper</a> |
+  <a href="https://huggingface.co/datasets/Gilfoyle727/vr-ray-pointer-landing-pose">Dataset</a> |
+  <a href="docs/CODE_OVERVIEW.md">Code Overview</a> |
+  <a href="docs/EXTERNAL_RESOURCES.md">External Resources</a>
+</p>
 
-## Project Status
+<p align="center">
+  <img src="docs/assets/teaser.png" alt="Teaser figure showing LSTM-based ray pointer landing pose prediction from hand, HMD, and gaze motion" width="900">
+</p>
 
-This is a research-code release. The scripts preserve the experiment workflow used for the paper, and some entry points still expose hard-coded experiment ranges or paths that should be edited for a new local setup. Large datasets, Unity projects, and trained model artifacts are intentionally not committed to Git.
+This repository contains the data-processing, training, validation, and analysis scripts for predicting the final landing pose of a VR ray pointer from partial **hand**, **HMD**, and **gaze** trajectories. The model frames endpoint prediction as time-series regression: partial motion sequences are padded, masked, and passed through a stacked LSTM to predict final linear and angular movement amplitudes.
 
-## Paper Highlights
+## At a Glance
 
-- Input modalities: hand, HMD, and gaze motion over time.
-- Features include angular distance/velocity for hand, HMD, and left eye, plus linear distance/velocity for hand and HMD.
-- Sequences are post-padded with `-10` and ignored by a Keras `Masking` layer.
-- The main network is a four-layer stacked LSTM with hidden sizes `128 -> 64 -> 32 -> 16`.
-- Study 2 reports 7.06 degrees angular error at 40% movement, compared with 13.28 degrees for HC-KTM-7 and 24.77 degrees for the naive no-prediction baseline.
-- The dataset contains two empirical VR raycasting studies with 72,096 bare-hand raycasting trials.
+| Item | Details |
+|---|---|
+| Venue | IEEE VR 2025 |
+| Task | Predict VR ray pointer landing pose during bare-hand raycasting |
+| Input | Hand, HMD, and gaze motion over time |
+| Model | Four-layer stacked LSTM (`128 -> 64 -> 32 -> 16`) |
+| Dataset | Two empirical studies, 72,096 raycasting trials |
+| Paper | https://vvise.iat.sfu.ca/user/data/papers/predictingray.pdf |
+
+## Results Snapshot
+
+At 40% of the pointing movement in Study 2, the LSTM model substantially improves angular accuracy over both baselines:
+
+| Method | Angular Error |
+|---|---:|
+| Our LSTM model | **7.06°** |
+| HC-KTM-7 | 13.28° |
+| No-prediction baseline | 24.77° |
+
+<p align="center">
+  <img src="docs/assets/final_result.png" alt="Angular prediction accuracy comparison between the LSTM network, KTM, and baseline" width="560">
+</p>
+
+The model also improves target hit rate during the later part of the movement:
+
+<p align="center">
+  <img src="docs/assets/hit_rate.png" alt="Target hit rate comparison between our model and HC-KTM" width="430">
+</p>
+
+The participant-independent model supports a plug-and-play setting for unseen users, reaching **9.97°** angular error at 40% movement and **4.64°** at 60% movement.
 
 ## Repository Layout
 
@@ -27,20 +61,21 @@ This is a research-code release. The scripts preserve the experiment workflow us
 |-- scripts/
 |   `-- download_dataset.py   # helper for downloading raw archives from Hugging Face
 |-- docs/
+|   |-- assets/               # README figures
 |   |-- CODE_OVERVIEW.md      # script-by-script map
 |   `-- EXTERNAL_RESOURCES.md # dataset / Drive / Unity / KTM notes
 |-- data/                     # local data only; ignored except .gitkeep
 |-- checkpoints/              # local .h5 models; ignored except .gitkeep
 |-- outputs/                  # local results/logs; ignored except .gitkeep
 |-- archives/                 # original submitted code zips for provenance
-`-- predictingray.pdf         # paper PDF
+`-- predictingray.pdf         # local copy of the paper
 ```
 
 ## Data
 
-The public dataset is hosted on Hugging Face:
+The dataset is hosted on Hugging Face:
 
-[Gilfoyle727/vr-ray-pointer-landing-pose](https://huggingface.co/datasets/Gilfoyle727/vr-ray-pointer-landing-pose)
+https://huggingface.co/datasets/Gilfoyle727/vr-ray-pointer-landing-pose
 
 The Hugging Face dataset viewer may fail because some CSV files contain extra unnamed columns. Download the raw archive files instead:
 
@@ -86,41 +121,34 @@ source .venv/bin/activate
 python -m pip install -r requirements.txt
 ```
 
-## Workflow
+## Reproduction Workflow
 
 The original scripts are organized as a staged pipeline:
 
-1. Feature engineering from raw trajectories:
-
 ```bash
+# 1. Feature engineering from raw trajectories
 python src/data_processing/preprocess.py
-```
 
-2. Optional cleaning / sequence-length inspection:
-
-```bash
+# 2. Optional cleaning / sequence-length inspection
 python src/data_processing/para.py
-```
 
-3. Convert trial time series to fixed-width padded rows:
-
-```bash
+# 3. Convert trial time series to fixed-width padded rows
 python src/data_processing/WIdeFormat.py
-```
 
-4. Generate partial sequences for early prediction:
-
-```bash
+# 4. Generate partial sequences for early prediction
 python src/data_processing/Augumentation.py
-```
 
-5. Train the full multimodal model:
-
-```bash
+# 5. Train the full multimodal model
 python src/models/Train.py
+
+# 6. Run validation and cross-user evaluation
+python src/models/Validation.py
+python src/models/CrossUser.py
+python src/models/EvaluationMultiple.py
+python src/models/EvaluationCrossUser.py
 ```
 
-6. Train modality ablations:
+Modality ablations are provided in:
 
 ```bash
 python src/models/HandTrain.py
@@ -129,15 +157,6 @@ python src/models/EyeTrain.py
 python src/models/HandHMDTrain.py
 python src/models/HandEyeTrain.py
 python src/models/EyeHMDTrain.py
-```
-
-7. Run validation and cross-user evaluation:
-
-```bash
-python src/models/Validation.py
-python src/models/CrossUser.py
-python src/models/EvaluationMultiple.py
-python src/models/EvaluationCrossUser.py
 ```
 
 Before running, update dataset and checkpoint paths in the scripts. Many files currently point to the original local layout, such as `D:\NN\Data\...` or `../Data/...`.
@@ -151,24 +170,22 @@ Large supplementary assets are not committed here. It is fine to include Google 
 
 See [docs/EXTERNAL_RESOURCES.md](docs/EXTERNAL_RESOURCES.md) for release notes and suggested wording.
 
-## Notes for GitHub Release
+## Release Notes
 
+- This is a research-code release. Some entry points still expose hard-coded experiment ranges or local paths.
 - Do not commit raw CSV data, trained `.h5` models, TensorBoard logs, or Unity `Library/` folders.
 - Keep large artifacts on Hugging Face, Google Drive, Zenodo, or GitHub Releases.
 - Add an explicit license before making the repository public. Code and dataset licenses can be different.
-- If you want a remote repository, create an empty GitHub repo and push this local repository:
-
-```bash
-git remote add origin https://github.com/<user>/<repo>.git
-git branch -M main
-git push -u origin main
-```
 
 ## Citation
 
 If you use this code or dataset, please cite:
 
-```text
-Xu, W., Wei, Y., Hu, X., Stuerzlinger, W., Wang, Y., & Liang, H.-N.
-Predicting Ray Pointer Landing Poses in VR Using Multimodal LSTM-Based Neural Networks.
+```bibtex
+@inproceedings{xu2025predictingray,
+  title = {Predicting Ray Pointer Landing Poses in VR Using Multimodal LSTM-Based Neural Networks},
+  author = {Xu, Wenxuan and Wei, Yushi and Hu, Xuning and Stuerzlinger, Wolfgang and Wang, Yuntao and Liang, Hai-Ning},
+  booktitle = {IEEE Conference on Virtual Reality and 3D User Interfaces (IEEE VR)},
+  year = {2025}
+}
 ```

@@ -53,3 +53,6 @@ Logs/
 UserSettings/
 MemoryCaptures/
 
+# Local paper source drop used to prepare README assets
+Section/
+vgtc_conference_latex-2024.02.14/
